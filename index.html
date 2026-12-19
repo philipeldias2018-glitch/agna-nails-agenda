@@ -854,7 +854,15 @@
       }
       document.getElementById('modal-appointment').classList.remove('hidden');
     }
-
+function autoFillClientPhone(name) {
+  const q = (name || '').trim().toLowerCase();
+  if (!q) return;
+  const cli = state.clients.find(c => c.name.toLowerCase() === q && c.phone)
+    || state.appointments.find(a => (a.client || '').toLowerCase() === q && a.phone);
+  if (cli && cli.phone) {
+    document.getElementById('appt-phone').value = cli.phone;
+  }
+}
     function saveAppointment() {
       const id = document.getElementById('appt-id').value || ('ap_' + Date.now());
       const client = document.getElementById('appt-client').value.trim();
