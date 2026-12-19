@@ -991,6 +991,110 @@ function autoFillClientPhone(name) {
     // Inicialização
     renderLogos();
     renderAgenda();
+    const DEFAULT_SLOTS = {
+  1: ['08:00', '13:30', '15:30'],
+  2: ['08:00', '13:30', '15:30'],
+  3: ['08:00', '13:30', '15:30'],
+  4: ['08:00', '13:30', '15:30'],
+  5: ['08:00', '13:30', '15:30'],
+  6: ['07:30', '09:00', '10:30'],
+  0: []
+};
+
+function normalizePhone(raw) {
+  return (raw || '').replace(/\D/g, '');
+}
+
+function importVcfContacts(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    const text = String(reader.result || '');
+    const cards = text.split(/END:VCARD/i);
+    let added = 0;
+
+    cards.forEach(card => {
+      if (!/BEGIN:VCARD/i.test(card)) return;
+      const fnMatch = card.match(/FN[^:]*:([^\r\n]+)/i);
+      const telMatch = card.match(/TEL[^:]*:([^\r\n]+)/i);
+      const name = fnMatch ? fnMatch[1].trim() : '';
+      const phone = telMatch ? normalizePhone(telMatch[1]) : '';
+      if (!name && !phone) return;
+
+      const exists = (state.clients || []).some(c =>
+        (name && (c.name || '').toLowerCase() === name.toLowerCase()) ||
+        (phone && normalizePhone(c.phone) === phone)
+      );
+
+      if (!exists) {
+        state.clients.push({
+          id: Date.now() + Math.random(),
+          name: name || phone,
+          phone
+        });
+        added++;
+      }
+    });
+
+    if (typeof saveState === 'function') saveState();
+    if (typeof renderClients === 'function') renderClients();
+    if (typeof renderDatalist === 'function') renderDatalist();
+    alert(added > 0 ? `${added} cliente(s) importada(s) do .vcf.` : 'Nenhuma cliente nova encontrada no arquivo.');
+    input.value = '';
+  };
+  reader.readAsText(file);
+}
+
+function formatDateKey(dateObj) {
+  const y = dateObj.getFullYear();
+  const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+  const d = String(dateObj.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function generateAvailabilityText(daysAhead = 7) {
+  const activeDays = (state.settings && Array.isArray(state.settings.workDays))
+    ? state.settings.workDays
+    : [2, 3, 4, 5, 6];
+  const dayNames = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+  const lines = ['*Horários disponíveis — Agna Nails*'];
+  const today = new Date();
+
+  for (let i = 0; i < daysAhead; i++) {
+    const current = new Date(today);
+    current.setDate(today.getDate() + i);
+    const weekday = current.getDay();
+    if (!activeDays.includes(weekday)) continue;
+
+    const slots = DEFAULT_SLOTS[weekday] || [];
+    if (!slots.length) continue;
+
+    const dateKey = formatDateKey(current);
+    const bookedTimes = new Set(
+      (state.appointments || [])
+        .filter(a => a.date === dateKey && a.status !== 'Cancelado')
+        .map(a => (a.time || '').slice(0, 5))
+    );
+
+    const freeSlots = slots.filter(slot => !bookedTimes.has(slot));
+    const label = `${dayNames[weekday]} (${String(current.getDate()).padStart(2, '0')}/${String(current.getMonth() + 1).padStart(2, '0')})`;
+    lines.push(freeSlots.length ? `• ${label}: ${freeSlots.join(', ')}` : `• ${label}: Agenda cheia`);
+  }
+
+  return lines.join('\n');
+}
+
+async function copyAvailabilityText(daysAhead = 7) {
+  const text = generateAvailabilityText(daysAhead);
+  try {
+    await navigator.clipboard.writeText(text);
+    alert('Lista de horários livres copiada para o WhatsApp!');
+  } catch {
+    prompt('Copie a lista abaixo:', text);
+  }
+}
   </script>
 </body>
 </html>
