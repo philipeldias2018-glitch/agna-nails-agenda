@@ -103,6 +103,12 @@
           <div class="text-[10px] uppercase tracking-wide text-slate-500 font-semibold">A Receber</div>
           <div id="caixa-previsto" class="text-sm font-bold text-purple-700 mt-0.5">R$ 0</div>
         </div>
+        <div class="flex justify-end">
+  <input type="file" id="vcf-input" accept=".vcf,text/vcard" onchange="importVcfContacts(this)" class="hidden" />
+  <button type="button" onclick="document.getElementById('vcf-input').click()" class="bg-purple-100 text-purple-800 border border-purple-200 rounded-xl px-3 py-2 text-xs font-medium">
+    Importar Contatos (.vcf)
+  </button>
+</div>
         <div class="bg-white rounded-2xl p-3 shadow-sm border border-purple-100 text-center">
           <div class="text-[10px] uppercase tracking-wide text-slate-500 font-semibold">Ticket Médio</div>
           <div id="caixa-ticket" class="text-sm font-bold text-indigo-900 mt-0.5">R$ 0</div>
