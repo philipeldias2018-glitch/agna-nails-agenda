@@ -73,7 +73,12 @@
           <button onclick="goToday()" class="bg-indigo-900 text-white text-xs font-semibold px-3 py-2 rounded-xl hover:bg-indigo-800">Hoje</button>
         </div>
       </div>
-
+<div class="flex justify-end">
+  <button type="button" onclick="copyAvailabilityText(7)" class="bg-purple-100 text-purple-800 border border-purple-200 rounded-xl px-3 py-2 text-xs font-medium">
+    Copiar Horários Livres
+  </button>
+</div>
+      
       <div id="agenda-summary" class="grid grid-cols-3 gap-2"></div>
       <div id="agenda-list" class="space-y-3"></div>
     </section>
