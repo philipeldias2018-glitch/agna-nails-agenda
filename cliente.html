@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agendar — Agna Nails</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-gradient-to-b from-indigo-950 via-purple-950 to-slate-950 text-slate-900 p-4 flex items-center justify-center">
+  <main class="w-full max-w-md bg-white rounded-3xl shadow-xl p-6 space-y-5">
+    <header class="flex items-center gap-3">
+      <img src="./logo.jpeg" alt="Agna Nails" class="w-14 h-14 rounded-2xl object-cover border border-purple-200" />
+      <div>
+        <h1 class="text-lg font-bold text-indigo-950">Agna Nails</h1>
+        <p class="text-xs text-purple-700">Solicitar horário • Sujeito à confirmação</p>
+      </div>
+    </header>
+
+    <form id="booking-form" class="space-y-4">
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Seu nome</label>
+        <input id="client-name" type="text" required placeholder="Ex.: Mariana Silva"
+          class="w-full rounded-xl border border-purple-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">5527997730183</label>
+        <input id="client-phone" type="tel" required placeholder="Ex.: (27) 99999-9999"
+          class="w-full rounded-xl border border-purple-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Serviço</label>
+        <select id="service" class="w-full rounded-xl border border-purple-200 px-3 py-2.5 text-sm bg-white">
+          <option value="Banho de Gel">Banho de Gel</option>
+          <option value="Alongamento em Gel">Alongamento em Gel</option>
+          <option value="Manutenção">Manutenção</option>
+          <option value="Esmaltação em Gel">Esmaltação em Gel</option>
+        </select>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Data</label>
+          <input id="date" type="date" required class="w-full rounded-xl border border-purple-200 px-3 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Horário</label>
+          <select id="time" required class="w-full rounded-xl border border-purple-200 px-3 py-2.5 text-sm bg-white"></select>
+        </div>
+      </div>
+
+      <button type="submit"
+        class="w-full rounded-2xl bg-indigo-900 hover:bg-indigo-800 text-white font-semibold py-3 text-sm transition">
+        Solicitar no WhatsApp
+      </button>
+    </form>
+
+    <p class="text-[11px] text-center text-slate-500">
+      Ao enviar, abre o WhatsApp com sua solicitação pronta para a Agna confirmar.
+    </p>
+  </main>
+
+  <script>
+    const WHATSAPP_NUMBER = 'SEU_NUMERO_WHATSAPP';
+    const SLOTS = {
+      1: ['08:00', '13:30', '15:30'],
+      2: ['08:00', '13:30', '15:30'],
+      3: ['08:00', '13:30', '15:30'],
+      4: ['08:00', '13:30', '15:30'],
+      5: ['08:00', '13:30', '15:30'],
+      6: ['07:30', '09:00', '10:30'],
+      0: []
+    };
+
+    const dateEl = document.getElementById('date');
+    const timeEl = document.getElementById('time');
+
+    const today = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    dateEl.min = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
+    dateEl.value = dateEl.min;
+
+    function refreshSlots() {
+      const [y, m, d] = dateEl.value.split('-').map(Number);
+      const day = new Date(y, m - 1, d).getDay();
+      const list = SLOTS[day] || [];
+      timeEl.innerHTML = list.length
+        ? list.map(t => `<option value="${t}">${t}</option>`).join('')
+        : '<option value="">Sem atendimento neste dia</option>';
+    }
+
+    dateEl.addEventListener('change', refreshSlots);
+    refreshSlots();
+
+    document.getElementById('booking-form').addEventListener('submit', e => {
+      e.preventDefault();
+      if (!timeEl.value) return;
+      const name = document.getElementById('client-name').value.trim();
+      const phone = document.getElementById('client-phone').value.trim();
+      const service = document.getElementById('service').value;
+      const [y, m, d] = dateEl.value.split('-');
+      const msg = [
+        'Olá Agna! Gostaria de solicitar um horário:',
+        `• Cliente: ${name}`,
+        `• WhatsApp: ${phone}`,
+        `• Serviço: ${service}`,
+        `• Data: ${d}/${m}/${y}`,
+        `• Horário: ${timeEl.value}`
+      ].join('\n');
+
+      window.location.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+    });
+  </script>
+</body>
+</html>
