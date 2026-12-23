@@ -53,6 +53,24 @@
   <!-- Conteúdo Principal -->
   <main class="max-w-lg mx-auto px-4 pt-4">
 
+    <!-- Barra rápida do link da cliente -->
+    <div id="agna-link-bar" class="bg-white rounded-2xl p-2.5 shadow-sm border border-purple-100 flex flex-wrap items-center gap-2 mb-4">
+      <button
+        id="btn-copy-client-link"
+        type="button"
+        class="px-3 py-2 rounded-xl bg-indigo-900 hover:bg-indigo-800 text-white text-xs font-semibold shrink-0"
+      >
+        Copiar link da cliente
+      </button>
+      <input
+        id="client-link-preview"
+        type="text"
+        readonly
+        aria-label="Link da cliente"
+        class="flex-1 min-w-[180px] px-3 py-1.5 rounded-xl border border-purple-200 bg-purple-50/50 text-xs text-indigo-950"
+      />
+    </div>
+
     <!-- ABA: AGENDA -->
     <section id="tab-agenda" class="space-y-4">
       <div class="bg-white rounded-2xl p-3 shadow-sm border border-purple-100">
@@ -73,12 +91,12 @@
           <button onclick="goToday()" class="bg-indigo-900 text-white text-xs font-semibold px-3 py-2 rounded-xl hover:bg-indigo-800">Hoje</button>
         </div>
       </div>
-<div class="flex justify-end">
-  <button type="button" onclick="copyAvailabilityText(7)" class="bg-purple-100 text-purple-800 border border-purple-200 rounded-xl px-3 py-2 text-xs font-medium">
-    Copiar Horários Livres
-  </button>
-</div>
-      
+      <div class="flex justify-end">
+        <button type="button" onclick="copyAvailabilityText(7)" class="bg-purple-100 text-purple-800 border border-purple-200 rounded-xl px-3 py-2 text-xs font-medium">
+          Copiar Horários Livres
+        </button>
+      </div>
+
       <div id="agenda-summary" class="grid grid-cols-3 gap-2"></div>
       <div id="agenda-list" class="space-y-3"></div>
     </section>
@@ -108,16 +126,17 @@
           <div class="text-[10px] uppercase tracking-wide text-slate-500 font-semibold">A Receber</div>
           <div id="caixa-previsto" class="text-sm font-bold text-purple-700 mt-0.5">R$ 0</div>
         </div>
-        <div class="flex justify-end">
-  <input type="file" id="vcf-input" accept=".vcf,text/vcard" onchange="importVcfContacts(this)" class="hidden" />
-  <button type="button" onclick="document.getElementById('vcf-input').click()" class="bg-purple-100 text-purple-800 border border-purple-200 rounded-xl px-3 py-2 text-xs font-medium">
-    Importar Contatos (.vcf)
-  </button>
-</div>
         <div class="bg-white rounded-2xl p-3 shadow-sm border border-purple-100 text-center">
           <div class="text-[10px] uppercase tracking-wide text-slate-500 font-semibold">Ticket Médio</div>
           <div id="caixa-ticket" class="text-sm font-bold text-indigo-900 mt-0.5">R$ 0</div>
         </div>
+      </div>
+
+      <div class="flex justify-end">
+        <input type="file" id="vcf-input" accept=".vcf,text/vcard" onchange="importVcfContacts(this)" class="hidden" />
+        <button type="button" onclick="document.getElementById('vcf-input').click()" class="bg-purple-100 text-purple-800 border border-purple-200 rounded-xl px-3 py-2 text-xs font-medium">
+          Importar Contatos (.vcf)
+        </button>
       </div>
 
       <div class="flex gap-2">
@@ -130,7 +149,6 @@
 
     <!-- ABA: AJUSTES -->
     <section id="tab-ajustes" class="hidden space-y-4">
-      <!-- Logo & Identidade -->
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-purple-100 space-y-3">
         <h2 class="text-sm font-bold text-indigo-950 uppercase tracking-wide">Logo da Marca</h2>
         <div class="flex items-center gap-4">
@@ -148,7 +166,6 @@
         </div>
       </div>
 
-      <!-- Dias e Horários -->
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-purple-100 space-y-3">
         <h2 class="text-sm font-bold text-indigo-950 uppercase tracking-wide">Dias e Horários de Atendimento</h2>
         <div class="grid grid-cols-7 gap-1" id="settings-days-grid"></div>
@@ -164,7 +181,6 @@
         </div>
       </div>
 
-      <!-- Regra de Sinal & Retorno -->
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-purple-100 space-y-3">
         <h2 class="text-sm font-bold text-indigo-950 uppercase tracking-wide">Sinal & Aviso de Manutenção</h2>
         <div class="flex items-center justify-between bg-purple-50/70 rounded-xl p-3">
@@ -192,7 +208,6 @@
         <button onclick="saveSettings()" class="w-full brand-gradient text-white text-sm font-semibold py-2.5 rounded-xl shadow-sm active:scale-[0.99] transition">Salvar Configurações</button>
       </div>
 
-      <!-- Tabela de Serviços -->
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-purple-100 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <h2 class="text-sm font-bold text-indigo-950 uppercase tracking-wide">Tabela de Preços</h2>
@@ -204,7 +219,6 @@
         <div id="settings-services-list" class="space-y-2"></div>
       </div>
 
-      <!-- Backup -->
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-purple-100 space-y-2.5">
         <h2 class="text-sm font-bold text-indigo-950 uppercase tracking-wide">Backup dos Dados</h2>
         <p class="text-xs text-slate-500">Tudo fica salvo neste aparelho. Exporte um backup antes de trocar de celular ou limpar o navegador.</p>
@@ -384,15 +398,12 @@
     const OFFICIAL_LOGO_SVG = `
       <svg viewBox="0 0 220 220" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
         <g transform="translate(0, 6)">
-          <!-- Borboleta delicada -->
           <path d="M132 62 C138 35, 162 28, 158 55 C156 66, 145 68, 134 66" fill="none" stroke="#071042" stroke-width="2" stroke-linecap="round"/>
           <path d="M134 66 C150 60, 168 70, 155 88 C147 98, 136 86, 132 68" fill="none" stroke="#071042" stroke-width="1.8" stroke-linecap="round"/>
           <path d="M132 62 C128 54, 124 49, 121 47" fill="none" stroke="#071042" stroke-width="1.6" stroke-linecap="round"/>
           <path d="M133 61 C131 53, 128 47, 126 44" fill="none" stroke="#071042" stroke-width="1.5" stroke-linecap="round"/>
-          <!-- Monograma AJ -->
           <text x="58" y="138" font-family="'Playfair Display', serif" font-size="96" font-weight="500" fill="#071042" letter-spacing="-14">A</text>
           <text x="108" y="148" font-family="'Playfair Display', serif" font-size="102" font-weight="500" fill="#071042">J</text>
-          <!-- Texto -->
           <text x="110" y="176" text-anchor="middle" font-family="Inter, sans-serif" font-size="15.5" font-weight="600" fill="#071042" letter-spacing="1.4">AGNA JACONE</text>
           <line x1="42" y1="190" x2="62" y2="190" stroke="#071042" stroke-width="1.2"/>
           <text x="110" y="193" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="500" fill="#071042" letter-spacing="2.6">NAIL DESIGNER</text>
@@ -420,7 +431,7 @@
     function defaultState() {
       return {
         settings: {
-          workDays: [2, 3, 4, 5, 6], // Terça a Sábado
+          workDays: [2, 3, 4, 5, 6],
           openTime: '09:00',
           closeTime: '19:00',
           depositEnabled: false,
@@ -469,6 +480,11 @@
       return digits.length <= 11 ? '55' + digits : digits;
     }
 
+    function isCancelledStatus(status) {
+      const s = String(status || '').toLowerCase();
+      return s === 'cancelado' || s === 'recusado';
+    }
+
     function renderLogos() {
       const html = state.settings.customLogo
         ? `<img src="${state.settings.customLogo}" alt="Logo Agna Jacone" class="w-full h-full object-contain" />`
@@ -513,9 +529,9 @@
 
       const dayAppts = state.appointments
         .filter(a => a.date === currentDate)
-        .sort((a, b) => a.time.localeCompare(b.time));
+        .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
 
-      const active = dayAppts.filter(a => a.status !== 'cancelado');
+      const active = dayAppts.filter(a => !isCancelledStatus(a.status));
       const totalDia = active.reduce((s, a) => s + Number(a.price || 0), 0);
       const concluidos = dayAppts.filter(a => a.status === 'concluido').length;
 
@@ -543,12 +559,18 @@
       }
 
       const statusBadge = {
+        Pendente: 'bg-amber-100 text-amber-800',
+        Confirmado: 'bg-purple-100 text-purple-800',
+        Cancelado: 'bg-slate-100 text-slate-500',
         agendado: 'bg-indigo-100 text-indigo-800',
         confirmado: 'bg-purple-100 text-purple-800',
         concluido: 'bg-emerald-100 text-emerald-800',
         cancelado: 'bg-slate-100 text-slate-500'
       };
       const statusLabel = {
+        Pendente: 'Pendente',
+        Confirmado: 'Confirmado',
+        Cancelado: 'Cancelado',
         agendado: 'Agendado',
         confirmado: 'Confirmado',
         concluido: 'Concluído',
@@ -558,12 +580,13 @@
       list.innerHTML = dayAppts.map(a => {
         const waNum = cleanPhone(a.phone);
         const waMsg = encodeURIComponent(`Olá ${a.client}! Confirmando seu horário na Agna Nails dia ${d}/${m} às ${a.time} para ${a.serviceName}.`);
+        const isPendingRemote = a.status === 'Pendente' && a.supabaseId;
         return `<div class="bg-white rounded-2xl p-3.5 shadow-sm border border-purple-100 space-y-2">
           <div class="flex items-start justify-between gap-2">
             <div>
               <div class="flex items-center gap-2">
                 <span class="text-sm font-bold text-indigo-950">${a.time}</span>
-                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${statusBadge[a.status]}">${statusLabel[a.status]}</span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${statusBadge[a.status] || 'bg-slate-100 text-slate-600'}">${statusLabel[a.status] || a.status}</span>
               </div>
               <div class="text-sm font-semibold text-slate-900 mt-0.5">${a.client}</div>
               <div class="text-xs text-slate-500">${a.serviceName}${a.extra > 0 ? ` (+ ${formatBRL(a.extra)} dec.)` : ''}</div>
@@ -574,10 +597,13 @@
             </div>
           </div>
           ${a.notes ? `<div class="text-[11px] bg-purple-50/70 text-slate-600 rounded-lg px-2.5 py-1.5">${a.notes}</div>` : ''}
-          <div class="flex items-center gap-2 pt-1">
-            ${a.status !== 'concluido' && a.status !== 'cancelado'
-              ? `<button onclick="quickStatus('${a.id}','concluido')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold py-1.5 rounded-lg">Concluir</button>`
-              : ''}
+          <div class="flex items-center gap-2 pt-1 flex-wrap">
+            ${isPendingRemote
+              ? `<button onclick="setRemoteStatus('${a.supabaseId}','Confirmado')" class="flex-1 bg-purple-700 hover:bg-purple-800 text-white text-[11px] font-semibold py-1.5 rounded-lg">Aprovar</button>
+                 <button onclick="setRemoteStatus('${a.supabaseId}','Cancelado')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-semibold px-3 py-1.5 rounded-lg">Recusar</button>`
+              : (a.status !== 'concluido' && !isCancelledStatus(a.status)
+                ? `<button onclick="quickStatus('${a.id}','concluido')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold py-1.5 rounded-lg">Concluir</button>`
+                : '')}
             ${waNum
               ? `<a href="https://wa.me/${waNum}?text=${waMsg}" target="_blank" class="flex-1 text-center bg-purple-100 hover:bg-purple-200 text-purple-900 text-[11px] font-semibold py-1.5 rounded-lg">WhatsApp</a>`
               : ''}
@@ -590,6 +616,17 @@
     function quickStatus(id, status) {
       const a = state.appointments.find(x => x.id === id);
       if (a) { a.status = status; saveState(); renderAgenda(); }
+    }
+
+    async function setRemoteStatus(supabaseId, status) {
+      try {
+        if (!window.AgnaSupabase || !window.AgnaSupabase.setAppointmentStatus) return;
+        await window.AgnaSupabase.setAppointmentStatus(supabaseId, status);
+        await syncSupabaseAppointments();
+      } catch (err) {
+        console.error(err);
+        alert('Não foi possível atualizar o status no Supabase.');
+      }
     }
 
     function renderRetornos() {
@@ -645,7 +682,7 @@
 
     function renderClientes() {
       const monthPrefix = todayISO().slice(0, 7);
-      const monthAppts = state.appointments.filter(a => a.date.startsWith(monthPrefix) && a.status !== 'cancelado');
+      const monthAppts = state.appointments.filter(a => a.date.startsWith(monthPrefix) && !isCancelledStatus(a.status));
       const concluido = monthAppts.filter(a => a.status === 'concluido').reduce((s, a) => s + Number(a.price || 0), 0);
       const previsto = monthAppts.filter(a => a.status !== 'concluido').reduce((s, a) => s + Number(a.price || 0), 0);
       const countConc = monthAppts.filter(a => a.status === 'concluido').length;
@@ -792,7 +829,6 @@
       reader.readAsText(file);
     }
 
-    // Modais
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
     function populateServiceSelect(selectedId) {
@@ -846,7 +882,7 @@
         document.getElementById('appt-client').value = a.client;
         document.getElementById('appt-phone').value = a.phone || '';
         document.getElementById('appt-extra').value = a.extra || 0;
-        document.getElementById('appt-status').value = a.status;
+        document.getElementById('appt-status').value = isCancelledStatus(a.status) ? 'cancelado' : (a.status === 'Confirmado' ? 'confirmado' : a.status);
         document.getElementById('appt-notes').value = a.notes || '';
         document.getElementById('appt-deposit-paid').checked = !!a.depositPaid;
         document.getElementById('appt-delete-btn').classList.remove('hidden');
@@ -867,15 +903,17 @@
       }
       document.getElementById('modal-appointment').classList.remove('hidden');
     }
-function autoFillClientPhone(name) {
-  const q = (name || '').trim().toLowerCase();
-  if (!q) return;
-  const cli = state.clients.find(c => c.name.toLowerCase() === q && c.phone)
-    || state.appointments.find(a => (a.client || '').toLowerCase() === q && a.phone);
-  if (cli && cli.phone) {
-    document.getElementById('appt-phone').value = cli.phone;
-  }
-}
+
+    function autoFillClientPhone(name) {
+      const q = (name || '').trim().toLowerCase();
+      if (!q) return;
+      const cli = state.clients.find(c => c.name.toLowerCase() === q && c.phone)
+        || state.appointments.find(a => (a.client || '').toLowerCase() === q && a.phone);
+      if (cli && cli.phone) {
+        document.getElementById('appt-phone').value = cli.phone;
+      }
+    }
+
     function saveAppointment() {
       const id = document.getElementById('appt-id').value || ('ap_' + Date.now());
       const client = document.getElementById('appt-client').value.trim();
@@ -886,8 +924,10 @@ function autoFillClientPhone(name) {
       const sel = document.getElementById('appt-service');
       const srv = state.services.find(s => s.id === sel.value) || { id: '', name: 'Serviço', price: 0 };
       const extra = Number(document.getElementById('appt-extra').value || 0);
+      const existing = state.appointments.find(x => x.id === id);
       const appt = {
         id,
+        supabaseId: existing ? existing.supabaseId : undefined,
         date,
         time,
         client,
@@ -988,136 +1028,226 @@ function autoFillClientPhone(name) {
       renderClientes();
     }
 
+    const DEFAULT_SLOTS = {
+      1: ['08:00', '13:30', '15:30'],
+      2: ['08:00', '13:30', '15:30'],
+      3: ['08:00', '13:30', '15:30'],
+      4: ['08:00', '13:30', '15:30'],
+      5: ['08:00', '13:30', '15:30'],
+      6: ['07:30', '09:00', '10:30'],
+      0: []
+    };
+
+    function normalizePhone(raw) {
+      return (raw || '').replace(/\D/g, '');
+    }
+
+    function importVcfContacts(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const text = String(reader.result || '');
+        const cards = text.split(/END:VCARD/i);
+        let added = 0;
+
+        cards.forEach(card => {
+          if (!/BEGIN:VCARD/i.test(card)) return;
+          const fnMatch = card.match(/FN[^:]*:([^\r\n]+)/i);
+          const telMatch = card.match(/TEL[^:]*:([^\r\n]+)/i);
+          const name = fnMatch ? fnMatch[1].trim() : '';
+          const phone = telMatch ? normalizePhone(telMatch[1]) : '';
+          if (!name && !phone) return;
+
+          const exists = (state.clients || []).some(c =>
+            (name && (c.name || '').toLowerCase() === name.toLowerCase()) ||
+            (phone && normalizePhone(c.phone) === phone)
+          );
+
+          if (!exists) {
+            state.clients.push({
+              id: Date.now() + Math.random(),
+              name: name || phone,
+              phone
+            });
+            added++;
+          }
+        });
+
+        saveState();
+        renderClientes();
+        alert(added > 0 ? `${added} cliente(s) importada(s) do .vcf.` : 'Nenhuma cliente nova encontrada no arquivo.');
+        input.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function formatDateKey(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function generateAvailabilityText(daysAhead = 7, remoteRows = null) {
+      const activeDays = (state.settings && Array.isArray(state.settings.workDays))
+        ? state.settings.workDays
+        : [2, 3, 4, 5, 6];
+      const dayNames = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+      const lines = ['*Horários disponíveis — Agna Nails*'];
+      const today = new Date();
+
+      const localOccupied = new Set(
+        (state.appointments || [])
+          .filter(a => !isCancelledStatus(a.status))
+          .map(a => `${a.date}|${(a.time || '').slice(0, 5)}`)
+      );
+
+      const remoteOccupied = new Set(
+        (remoteRows || [])
+          .filter(r => ['Pendente', 'Confirmado'].includes(r.status))
+          .map(r => `${r.appt_date}|${(r.appt_time || '').slice(0, 5)}`)
+      );
+
+      for (let i = 0; i < daysAhead; i++) {
+        const current = new Date(today);
+        current.setDate(today.getDate() + i);
+        const weekday = current.getDay();
+        if (!activeDays.includes(weekday)) continue;
+
+        const slots = DEFAULT_SLOTS[weekday] || [];
+        if (!slots.length) continue;
+
+        const dateKey = formatDateKey(current);
+        const freeSlots = slots.filter(slot =>
+          !localOccupied.has(`${dateKey}|${slot}`) && !remoteOccupied.has(`${dateKey}|${slot}`)
+        );
+        const label = `${dayNames[weekday]} (${String(current.getDate()).padStart(2, '0')}/${String(current.getMonth() + 1).padStart(2, '0')})`;
+        lines.push(freeSlots.length ? `• ${label}: ${freeSlots.join(', ')}` : `• ${label}: Agenda cheia`);
+      }
+
+      return lines.join('\n');
+    }
+
+    async function copyAvailabilityText(daysAhead = 7) {
+      let remoteRows = [];
+      try {
+        if (window.AgnaSupabase && window.AgnaSupabase.fetchAppointments) {
+          remoteRows = await window.AgnaSupabase.fetchAppointments();
+        }
+      } catch (err) {
+        console.warn('Sem leitura remota no momento:', err);
+      }
+
+      const text = generateAvailabilityText(daysAhead, remoteRows);
+      try {
+        await navigator.clipboard.writeText(text);
+        alert('Lista de horários livres copiada para o WhatsApp!');
+      } catch {
+        prompt('Copie a lista abaixo:', text);
+      }
+    }
+
+    async function syncSupabaseAppointments() {
+      if (!window.AgnaSupabase || !window.AgnaSupabase.fetchAppointments) return;
+      try {
+        const rows = await window.AgnaSupabase.fetchAppointments();
+        const remoteMap = new Map(rows.map(r => [String(r.id), r]));
+
+        // Remove pedidos remotos antigos que não existem mais ou mantém os locais manuais
+        const keptLocal = state.appointments.filter(a => !a.supabaseId || remoteMap.has(String(a.supabaseId)));
+        const byRemoteId = new Map(keptLocal.filter(a => a.supabaseId).map(a => [String(a.supabaseId), a]));
+
+        for (const r of rows) {
+          const key = String(r.id);
+          const prev = byRemoteId.get(key);
+          const mapped = {
+            id: prev ? prev.id : `sb_${key}`,
+            supabaseId: r.id,
+            date: r.appt_date,
+            time: (r.appt_time || '').slice(0, 5),
+            client: r.client_name || 'Cliente',
+            phone: r.client_phone || '',
+            serviceId: prev ? prev.serviceId : '',
+            serviceName: r.service || (prev ? prev.serviceName : 'Solicitação online'),
+            extra: prev ? prev.extra : 0,
+            price: Number(r.price ?? (prev ? prev.price : 0)),
+            status: r.status || 'Pendente',
+            depositPaid: prev ? prev.depositPaid : false,
+            notes: r.notes || (r.source === 'cliente' ? 'Solicitado via cliente.html' : (prev ? prev.notes : ''))
+          };
+          byRemoteId.set(key, mapped);
+        }
+
+        const manualLocal = keptLocal.filter(a => !a.supabaseId);
+        state.appointments = [...manualLocal, ...byRemoteId.values()];
+        saveState();
+        renderAgenda();
+      } catch (err) {
+        console.warn('Falha ao sincronizar com Supabase:', err);
+      }
+    }
+
+    // Link rápido da cliente
+    (function initClientLinkBar() {
+      const inputEl = document.getElementById('client-link-preview');
+      const btnEl = document.getElementById('btn-copy-client-link');
+      if (!inputEl || !btnEl) return;
+
+      const getClientBookingUrl = () => new URL('./cliente.html', window.location.href).href;
+      inputEl.value = getClientBookingUrl();
+
+      btnEl.addEventListener('click', async () => {
+        const link = getClientBookingUrl();
+        inputEl.value = link;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(link);
+          } else {
+            inputEl.select();
+            document.execCommand('copy');
+          }
+          const oldText = btnEl.textContent;
+          btnEl.textContent = 'Link copiado!';
+          setTimeout(() => { btnEl.textContent = oldText; }, 1800);
+        } catch {
+          inputEl.select();
+          alert('Toque e segure no campo para copiar: ' + link);
+        }
+      });
+    })();
+
     // Inicialização
     renderLogos();
     renderAgenda();
-    const DEFAULT_SLOTS = {
-  1: ['08:00', '13:30', '15:30'],
-  2: ['08:00', '13:30', '15:30'],
-  3: ['08:00', '13:30', '15:30'],
-  4: ['08:00', '13:30', '15:30'],
-  5: ['08:00', '13:30', '15:30'],
-  6: ['07:30', '09:00', '10:30'],
-  0: []
-};
-
-function normalizePhone(raw) {
-  return (raw || '').replace(/\D/g, '');
-}
-
-function importVcfContacts(input) {
-  const file = input.files && input.files[0];
-  if (!file) return;
-
-  const reader = new FileReader();
-  reader.onload = () => {
-    const text = String(reader.result || '');
-    const cards = text.split(/END:VCARD/i);
-    let added = 0;
-
-    cards.forEach(card => {
-      if (!/BEGIN:VCARD/i.test(card)) return;
-      const fnMatch = card.match(/FN[^:]*:([^\r\n]+)/i);
-      const telMatch = card.match(/TEL[^:]*:([^\r\n]+)/i);
-      const name = fnMatch ? fnMatch[1].trim() : '';
-      const phone = telMatch ? normalizePhone(telMatch[1]) : '';
-      if (!name && !phone) return;
-
-      const exists = (state.clients || []).some(c =>
-        (name && (c.name || '').toLowerCase() === name.toLowerCase()) ||
-        (phone && normalizePhone(c.phone) === phone)
-      );
-
-      if (!exists) {
-        state.clients.push({
-          id: Date.now() + Math.random(),
-          name: name || phone,
-          phone
-        });
-        added++;
-      }
-    });
-
-    if (typeof saveState === 'function') saveState();
-    if (typeof renderClients === 'function') renderClients();
-    if (typeof renderDatalist === 'function') renderDatalist();
-    alert(added > 0 ? `${added} cliente(s) importada(s) do .vcf.` : 'Nenhuma cliente nova encontrada no arquivo.');
-    input.value = '';
-  };
-  reader.readAsText(file);
-}
-
-function formatDateKey(dateObj) {
-  const y = dateObj.getFullYear();
-  const m = String(dateObj.getMonth() + 1).padStart(2, '0');
-  const d = String(dateObj.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
-
-function generateAvailabilityText(daysAhead = 7) {
-  const activeDays = (state.settings && Array.isArray(state.settings.workDays))
-    ? state.settings.workDays
-    : [2, 3, 4, 5, 6];
-  const dayNames = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-  const lines = ['*Horários disponíveis — Agna Nails*'];
-  const today = new Date();
-
-  for (let i = 0; i < daysAhead; i++) {
-    const current = new Date(today);
-    current.setDate(today.getDate() + i);
-    const weekday = current.getDay();
-    if (!activeDays.includes(weekday)) continue;
-
-    const slots = DEFAULT_SLOTS[weekday] || [];
-    if (!slots.length) continue;
-
-    const dateKey = formatDateKey(current);
-    const bookedTimes = new Set(
-      (state.appointments || [])
-        .filter(a => a.date === dateKey && a.status !== 'Cancelado')
-        .map(a => (a.time || '').slice(0, 5))
-    );
-
-    const freeSlots = slots.filter(slot => !bookedTimes.has(slot));
-    const label = `${dayNames[weekday]} (${String(current.getDate()).padStart(2, '0')}/${String(current.getMonth() + 1).padStart(2, '0')})`;
-    lines.push(freeSlots.length ? `• ${label}: ${freeSlots.join(', ')}` : `• ${label}: Agenda cheia`);
-  }
-
-  return lines.join('\n');
-}
-
-async function copyAvailabilityText(daysAhead = 7) {
-  const text = generateAvailabilityText(daysAhead);
-  try {
-    await navigator.clipboard.writeText(text);
-    alert('Lista de horários livres copiada para o WhatsApp!');
-  } catch {
-    prompt('Copie a lista abaixo:', text);
-  }
-}
   </script>
-<script type="module">
-  import {
-    fetchAppointments,
-    setAppointmentStatus,
-    createInternalAppointment,
-    buildAvailabilityText,
-    subscribeAppointments
-  } from './supabase-agenda.js';
+  <script type="module">
+    import {
+      fetchAppointments,
+      setAppointmentStatus,
+      createInternalAppointment,
+      buildAvailabilityText,
+      subscribeAppointments
+    } from './supabase-agenda.js';
 
-  window.AgnaSupabase = {
-    fetchAppointments,
-    setAppointmentStatus,
-    createInternalAppointment,
-    buildAvailabilityText,
-    subscribeAppointments
-  };
+    window.AgnaSupabase = {
+      fetchAppointments,
+      setAppointmentStatus,
+      createInternalAppointment,
+      buildAvailabilityText,
+      subscribeAppointments
+    };
 
-  window.gerarTextoHorariosSupabase = async function (datesList) {
-    const appointments = await fetchAppointments();
-    return buildAvailabilityText(appointments, datesList);
-  };
-</script>
+    window.gerarTextoHorariosSupabase = async function (datesList) {
+      const appointments = await fetchAppointments();
+      return buildAvailabilityText(appointments, datesList);
+    };
+
+    await syncSupabaseAppointments();
+    subscribeAppointments(() => {
+      syncSupabaseAppointments();
+    });
+  </script>
 </body>
-
 </html>
