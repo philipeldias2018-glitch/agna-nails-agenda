@@ -24,7 +24,7 @@
       </div>
 
       <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1">5527997730183</label>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Seu WhatsApp</label>
         <input id="client-phone" type="tel" required placeholder="Ex.: (27) 99999-9999"
           class="w-full rounded-xl border border-purple-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500" />
       </div>
@@ -50,19 +50,27 @@
         </div>
       </div>
 
-      <button type="submit"
-        class="w-full rounded-2xl bg-indigo-900 hover:bg-indigo-800 text-white font-semibold py-3 text-sm transition">
-        Solicitar no WhatsApp
+      <button id="submit-btn" type="submit"
+        class="w-full rounded-2xl bg-indigo-900 hover:bg-indigo-800 disabled:opacity-50 text-white font-semibold py-3 text-sm transition">
+        Solicitar horário
       </button>
     </form>
 
+    <div id="feedback" class="hidden rounded-2xl p-3 text-xs font-medium"></div>
+
     <p class="text-[11px] text-center text-slate-500">
-      Ao enviar, abre o WhatsApp com sua solicitação pronta para a Agna confirmar.
+      Seu pedido entra como pendente para aprovação da Agna.
     </p>
   </main>
 
-  <script>
-    const WHATSAPP_NUMBER = 'SEU_NUMERO_WHATSAPP';
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+    const SUPABASE_URL = 'https://tvrjxrfmjxhxmgyscovx.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_7a3VtyB5APOBe3hYuaiWww_ZIMkL5ZT';
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
     const SLOTS = {
       1: ['08:00', '13:30', '15:30'],
       2: ['08:00', '13:30', '15:30'],
@@ -73,43 +81,103 @@
       0: []
     };
 
+    const form = document.getElementById('booking-form');
     const dateEl = document.getElementById('date');
     const timeEl = document.getElementById('time');
+    const submitBtn = document.getElementById('submit-btn');
+    const feedbackEl = document.getElementById('feedback');
 
     const today = new Date();
     const pad = n => String(n).padStart(2, '0');
     dateEl.min = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
     dateEl.value = dateEl.min;
 
-    function refreshSlots() {
+    function showFeedback(message, isError = false) {
+      feedbackEl.textContent = message;
+      feedbackEl.className = isError
+        ? 'rounded-2xl p-3 text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200'
+        : 'rounded-2xl p-3 text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200';
+    }
+
+    async function loadBookedTimes(dateStr) {
+      const { data, error } = await supabase
+        .from('appointments')
+        .select('appt_time')
+        .eq('appt_date', dateStr)
+        .in('status', ['Pendente', 'Confirmado']);
+
+      if (error) {
+        console.error(error);
+        return new Set();
+      }
+      return new Set((data || []).map(r => (r.appt_time || '').slice(0, 5)));
+    }
+
+    async function refreshSlots() {
       const [y, m, d] = dateEl.value.split('-').map(Number);
       const day = new Date(y, m - 1, d).getDay();
-      const list = SLOTS[day] || [];
-      timeEl.innerHTML = list.length
-        ? list.map(t => `<option value="${t}">${t}</option>`).join('')
-        : '<option value="">Sem atendimento neste dia</option>';
+      const baseSlots = SLOTS[day] || [];
+
+      if (!baseSlots.length) {
+        timeEl.innerHTML = '<option value="">Sem atendimento neste dia</option>';
+        submitBtn.disabled = true;
+        return;
+      }
+
+      timeEl.innerHTML = '<option value="">Carregando vagas...</option>';
+      submitBtn.disabled = true;
+
+      const booked = await loadBookedTimes(dateEl.value);
+      const available = baseSlots.filter(t => !booked.has(t));
+
+      if (available.length) {
+        timeEl.innerHTML = available.map(t => `<option value="${t}">${t}</option>`).join('');
+        submitBtn.disabled = false;
+      } else {
+        timeEl.innerHTML = '<option value="">Sem vagas livres neste dia</option>';
+        submitBtn.disabled = true;
+      }
     }
 
     dateEl.addEventListener('change', refreshSlots);
     refreshSlots();
 
-    document.getElementById('booking-form').addEventListener('submit', e => {
+    form.addEventListener('submit', async e => {
       e.preventDefault();
       if (!timeEl.value) return;
-      const name = document.getElementById('client-name').value.trim();
-      const phone = document.getElementById('client-phone').value.trim();
-      const service = document.getElementById('service').value;
-      const [y, m, d] = dateEl.value.split('-');
-      const msg = [
-        'Olá Agna! Gostaria de solicitar um horário:',
-        `• Cliente: ${name}`,
-        `• WhatsApp: ${phone}`,
-        `• Serviço: ${service}`,
-        `• Data: ${d}/${m}/${y}`,
-        `• Horário: ${timeEl.value}`
-      ].join('\n');
 
-      window.location.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Enviando...';
+
+      const payload = {
+        client_name: document.getElementById('client-name').value.trim(),
+        client_phone: document.getElementById('client-phone').value.trim(),
+        service: document.getElementById('service').value,
+        appt_date: dateEl.value,
+        appt_time: timeEl.value,
+        status: 'Pendente',
+        source: 'cliente'
+      };
+
+      const { error } = await supabase.from('appointments').insert(payload);
+
+      submitBtn.textContent = 'Solicitar horário';
+
+      if (error) {
+        if (error.code === '23505') {
+          showFeedback('Esse horário acabou de ser solicitado por outra cliente. Atualizamos as vagas.', true);
+          await refreshSlots();
+          return;
+        }
+        showFeedback('Não foi possível enviar o pedido agora. Tente novamente.', true);
+        submitBtn.disabled = false;
+        return;
+      }
+
+      showFeedback('Solicitação enviada! A Agna vai confirmar o seu horário em breve.');
+      form.reset();
+      dateEl.value = dateEl.min;
+      await refreshSlots();
     });
   </script>
 </body>
