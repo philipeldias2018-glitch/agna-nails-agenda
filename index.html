@@ -1096,5 +1096,28 @@ async function copyAvailabilityText(daysAhead = 7) {
   }
 }
   </script>
+<script type="module">
+  import {
+    fetchAppointments,
+    setAppointmentStatus,
+    createInternalAppointment,
+    buildAvailabilityText,
+    subscribeAppointments
+  } from './supabase-agenda.js';
+
+  window.AgnaSupabase = {
+    fetchAppointments,
+    setAppointmentStatus,
+    createInternalAppointment,
+    buildAvailabilityText,
+    subscribeAppointments
+  };
+
+  window.gerarTextoHorariosSupabase = async function (datesList) {
+    const appointments = await fetchAppointments();
+    return buildAvailabilityText(appointments, datesList);
+  };
+</script>
 </body>
+
 </html>
