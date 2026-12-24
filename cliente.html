@@ -170,8 +170,7 @@
           await refreshSlots();
           return;
         }
-        const detalhe = [error.code, error.message].filter(Boolean).join(' — ');
-        showFeedback(`Não foi possível enviar o pedido agora.${detalhe ? ` (${detalhe})` : ''}`, true);
+        showFeedback('Não foi possível enviar o pedido agora. Tente novamente.', true);
         submitBtn.disabled = false;
         return;
       }
