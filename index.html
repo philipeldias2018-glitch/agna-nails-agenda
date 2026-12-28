@@ -1195,7 +1195,7 @@
       const btnEl = document.getElementById('btn-copy-client-link');
       if (!inputEl || !btnEl) return;
 
-      const getClientBookingUrl = () => '[https://tinyurl.com/agenda-agnanails](https://tinyurl.com/agenda-agnanails)';
+      const getClientBookingUrl = () =>'https://tinyurl.com/agenda-agnanails';
       inputEl.value = getClientBookingUrl();
 
       btnEl.addEventListener('click', async () => {
